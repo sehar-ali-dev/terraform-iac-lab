@@ -65,4 +65,7 @@ terraform destroy
 ## Stretch Goal
 ✅ Ansible integration for automated server configuration
 
+## Project URL
+https://roadmap.sh/projects/iac-digitalocean
+
 Reference: https://roadmap.sh/projects/iac-digitalocean
