@@ -1,7 +1,6 @@
 ---
 - name: Configure DigitalOcean Droplet
   hosts: all
-  become: yes
   gather_facts: yes
 
   tasks:
@@ -9,6 +8,7 @@
       apt:
         update_cache: yes
         cache_valid_time: 3600
+      become: yes
 
     - name: Install system packages
       apt:
@@ -18,12 +18,14 @@
           - git
           - vim
         state: present
+      become: yes
 
     - name: Start and enable nginx
       service:
         name: nginx
         state: started
         enabled: yes
+      become: yes
 
     - name: Create custom index.html
       copy:
@@ -65,11 +67,13 @@
         owner: www-data
         group: www-data
         mode: '0644'
+      become: yes
 
     - name: Restart nginx to apply changes
       service:
         name: nginx
         state: restarted
+      become: yes
 
     - name: Display success message
       debug:

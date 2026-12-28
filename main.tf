@@ -23,10 +23,6 @@ resource "docker_container" "droplet_sim" {
     internal = 80
     external = 8080
   }
-
-  provisioner "local-exec" {
-    command = "ansible-playbook -i inventory.ini playbook.yml"
-  }
 }
 
 output "container_name" {

@@ -33,10 +33,25 @@ terraform plan
 terraform apply -auto-approve
 ```
 
-### 4. Access the configured droplet
+### 4. Configure the Container (Manual Setup)
+After Terraform creates the container, configure it with Nginx:
+
+```bash
+# Install Nginx in the container
+docker exec local-droplet apt-get update
+docker exec local-droplet apt-get install -y nginx curl
+
+# Start Nginx
+docker exec local-droplet service nginx start
+
+# (Optional) Run Ansible playbook if sudo is available
+# sudo ansible-playbook -i inventory.ini playbook.yml
+```
+
+### 5. Access the configured droplet
 Open your browser and navigate to: `http://localhost:8080`
 
-### 5. Clean up (optional)
+### 6. Clean up (optional)
 ```bash
 terraform destroy
 ```
