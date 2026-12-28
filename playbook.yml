@@ -1,0 +1,76 @@
+---
+- name: Configure DigitalOcean Droplet
+  hosts: all
+  become: yes
+  gather_facts: yes
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install system packages
+      apt:
+        name:
+          - nginx
+          - curl
+          - git
+          - vim
+        state: present
+
+    - name: Start and enable nginx
+      service:
+        name: nginx
+        state: started
+        enabled: yes
+
+    - name: Create custom index.html
+      copy:
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>DigitalOcean Droplet</title>
+            <style>
+              body {
+                font-family: Arial, sans-serif;
+                max-width: 800px;
+                margin: 50px auto;
+                padding: 20px;
+                background-color: #f5f5f5;
+              }
+              .container {
+                background: white;
+                padding: 30px;
+                border-radius: 8px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+              }
+              h1 {
+                color: #0069ff;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <h1>🚀 DigitalOcean Droplet Configured with Ansible</h1>
+              <p>This droplet has been automatically configured using Terraform and Ansible.</p>
+              <p><strong>Configuration Date:</strong> {{ ansible_date_time.iso8601 }}</p>
+              <p><strong>System:</strong> {{ ansible_distribution }} {{ ansible_distribution_version }}</p>
+              <p><strong>Hostname:</strong> {{ ansible_hostname }}</p>
+            </div>
+          </body>
+          </html>
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: '0644'
+
+    - name: Restart nginx to apply changes
+      service:
+        name: nginx
+        state: restarted
+
+    - name: Display success message
+      debug:
+        msg: "Droplet configuration completed successfully!"
