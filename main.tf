@@ -1,34 +1,42 @@
 terraform {
   required_providers {
-    docker = {
-      source  = "kreuzwerker/docker"
-      version = "~> 3.0.1"
+    digitalocean = {
+      source  = "digitalocean/digitalocean"
+      version = "~> 2.0"
     }
   }
 }
 
-provider "docker" {}
-
-resource "docker_image" "ubuntu" {
-  name         = "ubuntu:22.04"
-  keep_locally = true
+provider "digitalocean" {
+  token = var.do_token
 }
 
-resource "docker_container" "droplet_sim" {
-  name    = "local-droplet"
-  image   = docker_image.ubuntu.image_id
-  command = ["sleep", "infinity"]
-
-  ports {
-    internal = 80
-    external = 8080
-  }
+variable "do_token" {
+  description = "DigitalOcean API Token"
+  type        = string
+  sensitive   = true
 }
 
-output "container_name" {
-  value = docker_container.droplet_sim.name
+resource "digitalocean_ssh_key" "default" {
+  name       = "terraform-key"
+  public_key = file("~/.ssh/id_rsa.pub")
 }
 
-output "access_url" {
-  value = "http://localhost:8080"
+resource "digitalocean_droplet" "web" {
+  image  = "ubuntu-22-04-x64"
+  name   = "web-1"
+  region = "nyc3"
+  size   = "s-1vcpu-1gb"
+
+  ssh_keys = [digitalocean_ssh_key.default.fingerprint]
+
+  tags = ["terraform", "web"]
+}
+
+output "droplet_ip" {
+  value = digitalocean_droplet.web.ipv4_address
+}
+
+output "droplet_name" {
+  value = digitalocean_droplet.web.name
 }

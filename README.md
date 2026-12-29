@@ -1,20 +1,40 @@
 # Terraform IaC Lab (roadmap.sh)
 
-Infrastructure as Code (IaC) project built with **Terraform** and **Ansible** using the Docker provider on WSL Ubuntu to simulate a DigitalOcean Droplet locally without cloud billing.
+Infrastructure as Code (IaC) project built with **Terraform** using the DigitalOcean provider to create and manage a Droplet on DigitalOcean cloud.
 
 ## What It Does
-- Pulls an `ubuntu:22.04` Docker image
-- Provisions a `local-droplet` container mapped to port `8080`
-- Uses Ansible to configure the container with:
+- Creates an Ubuntu 22.04 Droplet on DigitalOcean
+- Configures SSH access with your public key
+- Provides public IP address for the droplet
+- Uses Ansible to configure the server with:
   - Nginx web server
   - Essential packages (curl, git, vim)
   - Custom welcome page
-- Outputs container name and local access URL
+- Outputs droplet IP and name
 
 ## Prerequisites
 - Terraform installed
-- Docker running on WSL Ubuntu
+- DigitalOcean account with API token
+- SSH key pair generated (for SSH access)
 - Ansible installed (for configuration)
+
+## Setup
+
+### 1. Generate SSH Key (if not already)
+```bash
+ssh-keygen -t rsa -b 4096 -C "your_email@example.com"
+```
+
+### 2. Get DigitalOcean API Token
+- Go to: https://cloud.digitalocean.com/account/api/tokens
+- Generate a new Personal Access Token
+- Save it securely
+
+### 3. Configure Terraform Variables
+```bash
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars and add your DigitalOcean API token
+```
 
 ## How to Run
 
@@ -25,41 +45,39 @@ terraform init
 
 ### 2. Review the plan
 ```bash
-terraform plan
+terraform plan -var-file="terraform.tfvars"
 ```
 
 ### 3. Apply the configuration
 ```bash
-terraform apply -auto-approve
+terraform apply -var-file="terraform.tfvars"
 ```
 
-### 4. Configure the Container (Manual Setup)
-After Terraform creates the container, configure it with Nginx:
-
+### 4. SSH into the Droplet
+After Terraform completes, SSH into your droplet:
 ```bash
-# Install Nginx in the container
-docker exec local-droplet apt-get update
-docker exec local-droplet apt-get install -y nginx curl
-
-# Start Nginx
-docker exec local-droplet service nginx start
-
-# (Optional) Run Ansible playbook if sudo is available
-# sudo ansible-playbook -i inventory.ini playbook.yml
+ssh root@<droplet_ip>
 ```
 
-### 5. Access the configured droplet
-Open your browser and navigate to: `http://localhost:8080`
-
-### 6. Clean up (optional)
+### 5. Configure with Ansible (Stretch Goal)
+Update `inventory.ini` with your droplet IP, then run:
 ```bash
-terraform destroy
+ansible-playbook -i inventory.ini playbook.yml
+```
+
+### 6. Access the configured droplet
+Open your browser and navigate to: `http://<droplet_ip>`
+
+### 7. Clean up (optional)
+```bash
+terraform destroy -var-file="terraform.tfvars"
 ```
 
 ## Project Structure
-- `main.tf` - Terraform configuration with Docker provider
+- `main.tf` - Terraform configuration with DigitalOcean provider
 - `playbook.yml` - Ansible playbook for server configuration
 - `inventory.ini` - Ansible inventory file
+- `terraform.tfvars.example` - Example variables file
 - `.gitignore` - Git ignore patterns for Terraform/Ansible
 
 ## Stretch Goal

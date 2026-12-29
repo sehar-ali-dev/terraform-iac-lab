@@ -4,4 +4,6 @@
 .terraform.lock.hcl
 *.retry
 ansible.log
+terraform.tfvars
+*.tfvars
 
