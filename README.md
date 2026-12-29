@@ -68,4 +68,5 @@ terraform destroy
 ## Project URL
 https://roadmap.sh/projects/iac-digitalocean
 
-Reference: https://roadmap.sh/projects/iac-digitalocean
+## Repository
+https://github.com/sehar-ali-dev/terraform-iac-lab
